@@ -2,19 +2,20 @@ package co.istad.productapisimpledemo.service;
 
 import co.istad.productapisimpledemo.dto.CategoryRequest;
 import co.istad.productapisimpledemo.dto.CategoryResponse;
-import co.istad.productapisimpledemo.entity.Category;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
+
 
 public interface CategoryService {
     CategoryResponse createCategory(CategoryRequest request);
-    CategoryResponse updateCategory(CategoryRequest request);
-    void deleteCategory(Integer id);
+    CategoryResponse updateCategory(Long id,CategoryRequest request);
+    void deleteCategory(Long id);
     // get all with Pagination ( follow products sample )
     // soft delete category ( changing the value of isDeleted )
 
-    List<CategoryResponse> findAll();
-    CategoryResponse findById(Integer id);
-    List<CategoryResponse> findByName(String name);
+    Page<CategoryResponse> findAll(Pageable pageable);
+    CategoryResponse findById(Long id);
+    CategoryResponse findByName(String name);
 
 }

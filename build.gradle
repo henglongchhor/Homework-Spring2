@@ -30,7 +30,7 @@ dependencies {
 
     // mapstruct
     // Source: https://mvnrepository.com/artifact/org.mapstruct/mapstruct
-   // implementation 'org.mapstruct:mapstruct:1.7.0.Beta1'
+    // implementation 'org.mapstruct:mapstruct:1.7.0.Beta1'
 
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'

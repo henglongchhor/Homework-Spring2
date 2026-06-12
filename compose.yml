@@ -1,13 +1,13 @@
 services:
   db:
     image: postgres:16-alpine
-    container_name: postgres_db
+    container_name: postgres_db3
     restart: always
     environment:
       # :-default  => default value
-      POSTGRES_USER: ${DB_USER:-james}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-123}
-      POSTGRES_DB: ${DB_NAME:-james_db}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     ports:
       - "5433:5432"
     volumes:
@@ -17,4 +17,4 @@ volumes:
   pgdata:
 
 # docker compose -f compose.yml config
-# docker compose config
+# doer compose config

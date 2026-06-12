@@ -19,7 +19,10 @@ public class ProductRestController {
     private final ProductService productService;
 
     @GetMapping
-    public Page<ProductResponse> getProducts(Pageable pageable) {
+    public Page<ProductResponse> getProducts(
+        @RequestParam(required = false)
+        Pageable pageable
+    ) {
         return productService.findAllProducts(pageable);
     }
 
@@ -40,5 +43,4 @@ public class ProductRestController {
     public ProductResponse updateProduct(@PathVariable Integer id, @RequestBody UpdateProductRequest request){
         return productService.updateProduct(id, request);
     }
-
 }

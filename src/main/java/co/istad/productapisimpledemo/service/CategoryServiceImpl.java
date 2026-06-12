@@ -7,7 +7,8 @@ import co.istad.productapisimpledemo.entity.Category;
 import co.istad.productapisimpledemo.mapper.CategoryMapper;
 import co.istad.productapisimpledemo.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -21,47 +22,57 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     public CategoryResponse createCategory(CategoryRequest request) {
         // map from request to entity
-        Category category = categoryMapper.toEntity(request);
         // derived query
         if(categoryRepository.existsByName(request.name())){
             throw new ResourceAlreadyExistException("Category with name = "+request.name()+" already exists");
         }
-
-        var newCategory = categoryRepository.save(category);
-        return categoryMapper.toResponse(newCategory);
+        Category category = categoryMapper.toEntity(request);
+        return categoryMapper.toResponse(categoryRepository.save(category));
     }
 
     @Override
-    public CategoryResponse updateCategory(CategoryRequest request) {
+    public CategoryResponse updateCategory(Long id, CategoryRequest request) {
         // Partial updates
-        return null;
+        Category category = categoryRepository.findByIdAndIsDeletedFalse(id)
+            .orElseThrow(() -> new NoSuchElementException(
+                "Category with id = " + id + "not found"
+            ));
+        categoryMapper.updateCategoryFromRequest(request, category);
+        return categoryMapper.toResponse(categoryRepository.save(category));
     }
 // soft delete
 
     @Override
-    public void deleteCategory(Integer id) {
-        if(!categoryRepository.existsById(id)) {
-          throw new NoSuchElementException("Category with id = " + id + " does not exist");
-        }
-        categoryRepository.deleteById(id);
-
+    public void deleteCategory(Long id) {
+        Category category = categoryRepository.findByIdAndIsDeletedFalse(id)
+            .orElseThrow(() -> new NoSuchElementException(
+                "Category with id = " + id + "not found"
+            ));
+        category.setIsDeleted(true);
+        categoryRepository.save(category);
     }
 
     @Override
-    public List<CategoryResponse> findAll() {
-        return categoryRepository.findAll()
-                .stream()
-                .map(categoryMapper::toResponse)
-                .toList();
+    public Page<CategoryResponse> findAll(Pageable pageable) {
+        return categoryRepository.findAllByIsDeletedFalse(pageable)
+                .map(categoryMapper::toResponse);
     }
 
     @Override
-    public CategoryResponse findById(Integer id) {
-        return null;
+    public CategoryResponse findById(Long id) {
+        return categoryRepository.findByIdAndIsDeletedFalse(id)
+            .map(categoryMapper::toResponse)
+            .orElseThrow(() -> new NoSuchElementException(
+                "Category with id = " + id + "not found"
+            ));
     }
 
     @Override
-    public List<CategoryResponse> findByName(String name) {
-        return List.of();
+    public CategoryResponse findByName(String name) {
+        return categoryRepository.findByNameAndIsDeletedFalse(name)
+            .map(categoryMapper::toResponse)
+            .orElseThrow(() -> new NoSuchElementException(
+                "Category with name = " + name + "not found"
+            ));
     }
 }
